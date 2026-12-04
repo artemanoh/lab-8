@@ -1,0 +1,5 @@
+name: Олександр Коваль
+email: oleksandr.koval@example.com
+rating: 5
+topic: REST API та JSON
+comment: Дуже корисна лабораторна робота
