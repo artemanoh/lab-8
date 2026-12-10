@@ -2,9 +2,19 @@
 declare(strict_types=1);
 
 header('Content-Type: text/html; charset=utf-8');
+// Фолбек для однопоточного встроенного сервера php -S
+if (!$res['ok']) {
+    ob_start();
+    include __DIR__ . '/json.php';
+    $localRaw = ob_get_clean();
+    header('Content-Type: text/html; charset=utf-8');
+    if ($localRaw !== false && $localRaw !== '') {
+        $res = ['ok' => true, 'error' => null, 'code' => 200, 'raw' => $localRaw];
+    }
+}
 
 $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-$host = $_SERVER['HTTP_HOST'] ?? 'localhost:8000';
+$host = $_SERVER['HTTP_HOST'] ?? 'localhost:8080';
 $dir = rtrim(str_replace('\\', '/', dirname($_SERVER['SCRIPT_NAME'] ?? '/')), '/');
 $jsonEndpoint = "{$scheme}://{$host}{$dir}/json.php";
 
@@ -15,12 +25,11 @@ function fetchJsonEndpoint(string $url): array
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_FOLLOWLOCATION => true,
-            CURLOPT_TIMEOUT        => 5,
+            CURLOPT_TIMEOUT        => 2,
         ]);
         $body = curl_exec($ch);
         $err = curl_error($ch);
         $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        curl_close($ch);
 
         if ($body === false || $err !== '') {
             return ['ok' => false, 'error' => "Помилка cURL: {$err}", 'code' => $code, 'raw' => null];
@@ -49,6 +58,16 @@ function h($val): string
 $res = fetchJsonEndpoint($jsonEndpoint);
 $surveys = [];
 $errMsg = null;
+
+// Фолбек для однопоточного встроенного сервера php -S
+if (!$res['ok']) {
+    ob_start();
+    include __DIR__ . '/json.php';
+    $localRaw = ob_get_clean();
+    if ($localRaw !== false && $localRaw !== '') {
+        $res = ['ok' => true, 'error' => null, 'code' => 200, 'raw' => $localRaw];
+    }
+}
 
 if (!$res['ok']) {
     $errMsg = $res['error'];
