@@ -2,16 +2,6 @@
 declare(strict_types=1);
 
 header('Content-Type: text/html; charset=utf-8');
-// Фолбек для однопоточного встроенного сервера php -S
-if (!$res['ok']) {
-    ob_start();
-    include __DIR__ . '/json.php';
-    $localRaw = ob_get_clean();
-    header('Content-Type: text/html; charset=utf-8');
-    if ($localRaw !== false && $localRaw !== '') {
-        $res = ['ok' => true, 'error' => null, 'code' => 200, 'raw' => $localRaw];
-    }
-}
 
 $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
 $host = $_SERVER['HTTP_HOST'] ?? 'localhost:8080';
@@ -64,6 +54,7 @@ if (!$res['ok']) {
     ob_start();
     include __DIR__ . '/json.php';
     $localRaw = ob_get_clean();
+    header('Content-Type: text/html; charset=utf-8');
     if ($localRaw !== false && $localRaw !== '') {
         $res = ['ok' => true, 'error' => null, 'code' => 200, 'raw' => $localRaw];
     }
